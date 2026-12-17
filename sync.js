@@ -29,10 +29,25 @@ async function save(a,replace=false,resolve=''){
  }catch(e){alert('Не сохранено. '+e.message);return false}
 }
 async function request(path,opts={},raw=false){
- const response=await fetch(path===uploadApi?path:api+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers},signal:AbortSignal.timeout(30000)})
+ const read=!opts.method||opts.method==='GET'
+ const step=path.startsWith('about?')?'Проверка аккаунта':path.startsWith('changes')?'Проверка изменений':path===uploadApi?'Отправка файла':path.startsWith('files/')?'Загрузка записи':read?'Поиск файлов':'Создание папки'
+ const attempts=read?3:1
+ for(let i=0;i<attempts;i++){
+ const status=step+' · '+(i+1)+'/'+attempts
+ $('syncInfo').textContent=status
+ if(settings.open&&$('driveStage'))$('driveStage').textContent=status
+ let response
+ try{
+ response=await fetch(path===uploadApi?path:api+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers},signal:AbortSignal.timeout(15000)})
+ if(response.ok)return raw?await response.text():await response.json()
+ }catch(err){
+ if(i+1<attempts){await new Promise(r=>setTimeout(r,1000*(i+1)));continue}
+ throw Error(step+' · '+(!navigator.onLine?'нет сети':err.name==='TimeoutError'?'истекло время ожидания':err.name==='SyntaxError'?'неожиданный ответ сервера':'браузер не получил ответ от www.googleapis.com')+'. '+attempts+' из '+attempts+'.')
+ }
  if(response.status===401)token=''
- if(!response.ok)throw Error('Google Диск · '+response.status+(response.status===401?' · войди снова':''))
- return raw?response.text():response.json()
+ if(i+1<attempts&&[429,500,502,503,504].includes(response.status)){await new Promise(r=>setTimeout(r,1500*(i+1)));continue}
+ throw Error(step+' · Google Диск · '+response.status+(response.status===401?' · войди снова':''))
+ }
 }
 const params=o=>new URLSearchParams(o).toString()
 async function list(q){
@@ -100,6 +115,10 @@ async function syncDrive(){
  await commit({...state,lastBackup:today})
  }
  problem='';lastCheck=Date.now()
+ if(page===0&&!data.length&&!modal.open){
+ const box=document.querySelector('.page + .page')
+ if(box)box.innerHTML='<h2>Диск подключён</h2><p>Записей пока нет. Сохрани первую мысль или загрузи копию.</p><button class=chip onclick="file.click()">Загрузить копию JSON</button>'
+ }
  }catch(e){problem=e.message}
  finally{syncing=false;indicator()}
 }
@@ -125,7 +144,7 @@ function preferences(){
  if(!state)return
  if(navigator.onLine&&!window.google?.accounts?.oauth2&&!$('gis')){
  let tag=document.createElement('script');tag.id='gis';tag.src='https://accounts.google.com/gsi/client';tag.onerror=()=>tag.remove();document.head.append(tag)}
- settings.innerHTML='<button style="float:right" onclick="settings.close()">Закрыть ×</button><h2>Мой Google Диск</h2><p style="font:16px Arial">'+esc(problem||$('syncInfo').textContent)+'</p><small>'+(readyOffline?'Дневник доступен без сети':'Автономный запуск пока не подтверждён')+'</small><p style="font:15px Arial">Записи остаются на этом устройстве. Подключай Диск только в личном профиле браузера.</p>'
+ settings.innerHTML='<button style="float:right" onclick="settings.close()">Закрыть ×</button><h2>Мой Google Диск</h2><small>Версия 2</small><p id=driveStage style="font:16px Arial">'+esc(problem||$('syncInfo').textContent)+'</p><small>'+(readyOffline?'Дневник доступен без сети':'Автономный запуск пока не подтверждён')+'</small><p style="font:15px Arial">Записи остаются на этом устройстве. Подключай Диск только в личном профиле браузера.</p>'
  if(!connected())settings.innerHTML+='<label>ID веб-клиента Google<input id=oauthId placeholder="…apps.googleusercontent.com"></label><button class=solid onclick="connect()">Войти через Google</button><details><summary>Первое подключение</summary><p style="font:15px Arial">Включи Drive API и создай веб-клиент в Google Cloud. Для разрешённого источника JavaScript укажи '+esc(location.origin)+'. На обоих устройствах нужен один проект Google и один аккаунт. Секрет клиента не нужен.</p></details>'
  else settings.innerHTML+='<button class=solid onclick="settings.close();syncDrive()">Синхронизировать</button><button onclick="token=\'\';indicator();preferences()">Отключить до входа</button>'
  if($('oauthId'))$('oauthId').value=localStorage.getItem('drive-client')||''
