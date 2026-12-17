@@ -3,7 +3,7 @@ const api='https://www.googleapis.com/drive/v3/',uploadApi='https://www.googleap
 const connected=()=>token&&Date.now()<expires
 function indicator(){
  const issues=entries(state).filter(e=>e.conflict).length
- $('syncInfo').textContent=issues?'Выбрать версию · '+issues:problem?'Ошибка · подробнее':syncing?'Синхронизация…':state.pending.length?'На устройстве · ждут отправки '+state.pending.length:!navigator.onLine?'На устройстве · без сети':!connected()?'Подключить Google Диск':lastCheck?'✓ Синхронизировано':'Проверить Диск'
+ $('syncInfo').textContent=authBusy?'Подключение…':issues?'Выбрать версию · '+issues:problem?'Ошибка · подробнее':syncing?'Синхронизация…':!navigator.onLine?'Без сети · на устройстве':!connected()?(state.account?'Возобновить доступ':'Подключить Google Диск')+(state.pending.length?' · ждут '+state.pending.length:''):state.pending.length?'На устройстве · ждут отправки '+state.pending.length:lastCheck?'✓ Синхронизировано':'Проверить Диск'
 }
 function database(){return new Promise((res,rej)=>{
  const req=indexedDB.open('polyah-drive-v1',1)
@@ -44,7 +44,7 @@ async function request(path,opts={},raw=false){
  if(i+1<attempts){await new Promise(r=>setTimeout(r,1000*(i+1)));continue}
  throw Error(step+' · '+(!navigator.onLine?'нет сети':err.name==='TimeoutError'?'истекло время ожидания':err.name==='SyntaxError'?'неожиданный ответ сервера':'браузер не получил ответ от www.googleapis.com')+'. '+attempts+' из '+attempts+'.')
  }
- if(response.status===401)token=''
+ if(response.status===401){endSession();await vault('delete');loadLogin()}
  if(i+1<attempts&&[429,500,502,503,504].includes(response.status)){await new Promise(r=>setTimeout(r,1500*(i+1)));continue}
  throw Error(step+' · Google Диск · '+response.status+(response.status===401?' · войди снова':''))
  }
@@ -91,7 +91,7 @@ async function fetchDelta(){
  return {pointer,events}
 }
 async function syncDrive(){
- if(!state||syncing||writing||modal.open||!connected()||!navigator.onLine||document.hidden){if(state)indicator();return}
+ if(!state||authBusy||syncing||writing||modal.open||!connected()||!navigator.onLine||document.hidden){if(state)indicator();return}
  syncing=true;indicator()
  try{
  if(!state.account||state.account!==verifiedAccount)throw Error('Подключи свой аккаунт')
@@ -122,32 +122,96 @@ async function syncDrive(){
  }catch(e){problem=e.message}
  finally{syncing=false;indicator()}
 }
-let verifiedAccount=''
+let verifiedAccount='',authBusy=false,sessionTimer
+const client=()=>localStorage.getItem('drive-client')||''
+const remember=()=>localStorage.getItem('polyah-remember')==='yes'
+const encoder=new TextEncoder()
+function vault(action,value){
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('diary',action==='get'?'readonly':'readwrite')
+ const store=tx.objectStore('diary')
+ const req=action==='get'?store.get('google-session-v3'):action==='set'?store.put(value,'google-session-v3'):store.delete('google-session-v3')
+ tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(Error('Не удалось обновить память входа'))
+ })
+}
+function context(item){
+ return {name:'AES-GCM',iv:item.iv,additionalData:encoder.encode(JSON.stringify([item.id,item.account,item.until]))}
+}
+async function storeSession(){
+ if(!remember()||!connected()||!verifiedAccount)return
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const item={id:client(),account:verifiedAccount,until:expires,iv:crypto.getRandomValues(new Uint8Array(12)),key}
+ item.box=await crypto.subtle.encrypt(context(item),key,encoder.encode(token))
+ if(remember()&&connected()&&expires===item.until)await vault('set',item)
+}
+function endSession(){
+ clearTimeout(sessionTimer);token='';verifiedAccount='';expires=0;lastCheck=0
+}
+async function forget(){
+ endSession();localStorage.removeItem('polyah-remember')
+ await vault('delete');problem='';indicator();preferences()
+}
+function armTimer(){
+ clearTimeout(sessionTimer)
+ sessionTimer=setTimeout(()=>{if(connected())return armTimer();endSession();indicator();loadLogin();if(settings.open)preferences()},Math.max(0,expires-Date.now()+25))
+}
+async function restore(){
+ const item=await vault('get')
+ if(!item)return
+ if(!remember()||item.until<=Date.now()||item.account!==state.account||!state.account||item.id!==client()){
+ await vault('delete');return
+ }
+ const bytes=await crypto.subtle.decrypt(context(item),item.key,item.box)
+ token=new TextDecoder().decode(bytes);expires=item.until;verifiedAccount=item.account;armTimer()
+}
+function loadLogin(){
+ if(navigator.onLine&&!window.google?.accounts?.oauth2&&!$('gis')){
+ let tag=document.createElement('script');tag.id='gis';tag.src='https://accounts.google.com/gsi/client';tag.onerror=()=>tag.remove();document.head.append(tag)}
+}
 async function authorize(result){
  try{
- if(!result.access_token)throw Error('Вход отменён')
+ if(!result.access_token||!(Number(result.expires_in)>60))throw Error('Вход не завершён. Попробуй выбрать аккаунт.')
  token=result.access_token;expires=Date.now()+Number(result.expires_in)*1000-60000
  const account=(await request('about?fields=user(permissionId)')).user.permissionId
  if(!account||state.account&&account!==state.account)throw Error('Выбери тот же аккаунт Google, что при первом входе')
  if(!state.account)await commit({...state,account})
- verifiedAccount=account;problem='';settings.close();await syncDrive()
- }catch(e){token='';problem=e.message;indicator();settings.close();preferences()}
+ verifiedAccount=account;problem='';armTimer()
+ try{await storeSession()}catch{localStorage.removeItem('polyah-remember');alert('Доступ активен только до закрытия. Браузер не сохранил вход.')}
+ settings.close()
+ }catch(e){authBusy=false;endSession();problem=e.message;indicator();preferences();return}
+ finally{authBusy=false}
+ await syncDrive()
 }
-function connect(){
- const id=$('oauthId').value.trim()
+function connect(choose=false){
+ if(authBusy||syncing)return
+ const id=($('oauthId')?.value||client()).trim()
  if(!/^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(id))return alert('Нужен идентификатор веб-клиента Google')
- if(!window.google?.accounts?.oauth2)return alert('Не загрузился вход Google. Проверь сеть и открой настройки ещё раз.')
+ if(!window.google?.accounts?.oauth2){loadLogin();return alert('Дождись загрузки входа Google и нажми ещё раз.')}
+ const opt=$('keepAccess')
+ if(opt)localStorage.setItem('polyah-remember',opt.checked?'yes':'no')
  localStorage.setItem('drive-client',id)
- google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:authorize,error_callback:()=>alert('Разреши окно входа Google')}).requestAccessToken({prompt:'select_account'})
+ const fail=()=>{authBusy=false;problem='Вход не завершён. Повтори через выбор аккаунта.';indicator();preferences()}
+ try{
+ authBusy=true;problem='';indicator()
+ google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:authorize,error_callback:fail}).requestAccessToken({prompt:choose||!state.account?'select_account':''})
+ }catch{fail()}
+}
+function fastConnect(){
+ if(remember()&&client()&&state?.account&&!problem&&!connected()&&navigator.onLine&&!entries(state).some(x=>x.conflict)&&window.google?.accounts?.oauth2)connect()
+ else preferences()
 }
 function preferences(){
  if(!state)return
- if(navigator.onLine&&!window.google?.accounts?.oauth2&&!$('gis')){
- let tag=document.createElement('script');tag.id='gis';tag.src='https://accounts.google.com/gsi/client';tag.onerror=()=>tag.remove();document.head.append(tag)}
- settings.innerHTML='<button style="float:right" onclick="settings.close()">Закрыть ×</button><h2>Мой Google Диск</h2><small>Версия 2</small><p id=driveStage style="font:16px Arial">'+esc(problem||$('syncInfo').textContent)+'</p><small>'+(readyOffline?'Дневник доступен без сети':'Автономный запуск пока не подтверждён')+'</small><p style="font:15px Arial">Записи остаются на этом устройстве. Подключай Диск только в личном профиле браузера.</p>'
- if(!connected())settings.innerHTML+='<label>ID веб-клиента Google<input id=oauthId placeholder="…apps.googleusercontent.com"></label><button class=solid onclick="connect()">Войти через Google</button><details><summary>Первое подключение</summary><p style="font:15px Arial">Включи Drive API и создай веб-клиент в Google Cloud. Для разрешённого источника JavaScript укажи '+esc(location.origin)+'. На обоих устройствах нужен один проект Google и один аккаунт. Секрет клиента не нужен.</p></details>'
- else settings.innerHTML+='<button class=solid onclick="settings.close();syncDrive()">Синхронизировать</button><button onclick="token=\'\';indicator();preferences()">Отключить до входа</button>'
- if($('oauthId'))$('oauthId').value=localStorage.getItem('drive-client')||''
+ loadLogin()
+ settings.innerHTML='<button style="float:right" onclick="settings.close()">Закрыть ×</button><h2>Мой Google Диск</h2><small>Версия 3</small><p id=driveStage style="font:16px Arial">'+esc(problem||$('syncInfo').textContent)+'</p><small>'+(readyOffline?'Дневник доступен без сети':'Автономный запуск пока не подтверждён')+'</small><p style="font:15px Arial">Записи остаются на этом устройстве. Подключай Диск только в личном профиле браузера.</p>'
+ if(!connected()){
+ const known=client()&&state.account
+ settings.innerHTML+='<label><input type=checkbox id=keepAccess '+(remember()?'checked':'')+'> Запомнить на этом устройстве</label><small>Только на личном устройстве. Временный доступ сохранится до истечения срока Google.</small><p><button class=solid onclick="connect()">'+(known?'Возобновить доступ':'Войти через Google')+'</button></p>'+(known?'<button onclick="connect(true)">Выбрать аккаунт</button>':'')+'<details '+(known?'':'open')+'><summary>Настройки подключения</summary><label>ID веб-клиента Google<input id=oauthId placeholder="…apps.googleusercontent.com"></label></details>'
+ $('oauthId').value=client()
+ }else{
+ settings.innerHTML+='<p style="font:16px Arial">'+(remember()?'Запомнено до ':'Доступ в этой вкладке до ')+new Date(expires).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</p><button class=solid onclick="settings.close();syncDrive()">Синхронизировать</button>'+(remember()?'':'<button id=keepNow>Запомнить на этом устройстве</button>')+'<button onclick="forget()">Отключить и забыть вход</button>'
+ if($('keepNow'))$('keepNow').onclick=async()=>{try{localStorage.setItem('polyah-remember','yes');await storeSession();preferences()}catch{localStorage.removeItem('polyah-remember');alert('Не удалось сохранить вход')}}
+ }
  for(const row of entries(state).filter(x=>x.conflict)){
  const block=document.createElement('div');block.innerHTML='<h3>Какую версию оставить?</h3>'
  for(const [,v] of row.options){
@@ -164,11 +228,15 @@ function preferences(){
 }
 async function boot(){
  try{
- state=await database();data=rows(state);document.querySelector('main').inert=false;panel.inert=false;go(0);indicator()
+ state=await database();data=rows(state);
+ try{await restore()}catch{endSession();problem='Войди через Google ещё раз'}
+ $('syncInfo').onclick=fastConnect
+ if(!connected()&&client())loadLogin()
+ document.querySelector('main').inert=false;panel.inert=false;go(0);indicator();if(connected())syncDrive()
  if('serviceWorker' in navigator){await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;readyOffline=true}
  }catch(e){if(!state)$('syncInfo').textContent='Недоступна память браузера';else{problem='Не удалось включить автономный запуск';indicator()}}
 }
-window.addEventListener('online',syncDrive)
+window.addEventListener('online',()=>{if(!connected()&&client())loadLogin();syncDrive()})
 window.addEventListener('offline',()=>state&&indicator())
 document.addEventListener('visibilitychange',syncDrive)
 setInterval(syncDrive,60000)
