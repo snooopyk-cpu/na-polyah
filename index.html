@@ -1,0 +1,159 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="theme-color" content="#285947"><meta name="polyah-shell" content="1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./192.png"><title>На полях · Дневник знаний</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9e6de;color:#333b36;font:16px Arial;display:flex}button,input,select,textarea{font:inherit;color:inherit;padding:10px;border:none;background:none;text-align:left;border-radius:7px;max-width:100%}button,summary{cursor:pointer}button:hover,.active{background:#dbe6dd}aside{background:#faf9f5;width:278px;flex:none;padding:24px;display:flex;flex-direction:column;height:100vh;position:sticky;top:0;gap:7px}aside button{display:block;width:100%}#catalog{overflow:auto;flex:1;min-height:100px}h1,h2,h3,.logo{font:normal 34px Georgia;margin:0 0 18px;color:#264c41}h2{font-size:24px;margin:14px 0 6px}h3{font-size:21px;margin-top:28px;margin-bottom:8px}.logo{font-size:28px;padding:0 0 13px;border-bottom:1px solid #d7d8ce;border-radius:0;margin:0}input,textarea,select{border:1px solid #d9d7cc;background:#ffffffac;width:100%}main{flex:1;min-width:0;padding:4vh 4vw}header{display:flex;align-items:center;justify-content:space-between;margin:0 auto 24px;max-width:1050px}.solid{background:#285947;color:white;text-align:center}.solid:hover{background:#386e59}#book{position:relative;margin:auto;max-width:1050px;padding-right:49px}#paper{background:#fffdf5;border-radius:14px;box-shadow:0 2px #c6bcaa,0 5px #f9f6ec,0 7px #c4bcac,0 10px #4a675d,0 15px 28px #493b2826;min-height:76vh;padding:5%;overflow-wrap:anywhere}#paper.diary{display:grid;grid-template-columns:1fr 1fr;padding:0;background:linear-gradient(90deg,transparent 46%,#9c897322 49.5%,#77634755 50%,#fff9ee 50.6%,transparent 54%),#fffdf5}.page{padding:12% 9%;min-width:0}.page h1{font-size:clamp(30px,3vw,48px)}small{font:13px Arial;color:#83745f;letter-spacing:.5px}#tabs{position:absolute;top:30px;right:0;display:grid;gap:9px}#tabs button{writing-mode:vertical-rl;border-radius:0 10px 10px 0;padding:16px 13px;width:49px;font-size:15px;color:#263b33}#tabs button:hover,#tabs .active{box-shadow:inset -4px 0 #345348}.lines{background:repeating-linear-gradient(transparent 0 33px,#d6d8cb 33px 34px);border:0;line-height:34px;padding:0;resize:vertical;height:272px;font:20px/34px Georgia;margin:22px 0}.item{display:block;width:100%;padding:17px 2px;border-bottom:1px solid #ddd9cd;border-radius:0;font:20px Georgia}.item small{display:block;margin-bottom:7px}p{white-space:pre-wrap;font:20px/1.6 Georgia;max-width:68ch}a,.chip{color:#226452}.chip{background:#e5eee6;margin:3px}dialog{width:min(590px,96vw);border:none;border-radius:15px;padding:24px;background:#fffdf6;color:inherit}dialog::backdrop{background:#182b2666}label{display:block;margin:12px 0;font-size:14px}label>*{margin-top:5px}input[type=checkbox]{width:auto}textarea{height:110px}.graph{position:relative;height:430px;margin:12px 0;background:radial-gradient(#d9d7cc 1px,transparent 1px) 0 0/16px 16px;border-radius:12px;overflow:auto}.graph button{position:absolute;transform:translate(-50%,-50%);width:29%;text-align:center;border:1px solid #b8c9bb;font-size:14px;max-height:76px;overflow:auto}.graph button:not(.solid){background:#f0f4e9}.graph button:hover{border-color:#255544}.graph svg{position:absolute;width:100%;height:100%}details{margin:10px 0}summary{font-size:14px;color:#55675e}#choices{max-height:170px;overflow:auto}
+@media(max-width:900px){aside{width:220px;padding:15px}main{padding:20px}#paper.diary{display:block;background:#fffdf5}.page{padding:24px}.lines{height:136px}}
+@media(max-width:650px){body{display:block}aside{width:100%;height:auto;position:static;display:block}#catalog{height:120px}aside button{display:inline-block;width:auto;font-size:14px}#catalog button{display:block;width:100%}aside h2{font-size:19px}.logo{width:100%;font-size:24px}main{padding:12px}#book{padding-right:35px}#tabs button{width:35px;padding:10px 7px;font-size:13px}#paper{min-height:490px}h1{font-size:28px}.graph button{font-size:12px;padding:5px;width:32%}}
+#catalog h3{position:sticky;top:0;background:#faf9f5;color:#285947;margin:6px 0 2px;padding:5px 9px;border-bottom:1px solid #dbe3d9;font:bold 20px Georgia}#catalog button{overflow-wrap:anywhere;padding:8px 10px}
+dialog #ok{position:sticky;bottom:0}dialog label{margin:9px 0}dialog input,dialog select{padding:8px}dialog textarea{height:86px}.excerpt{max-height:210px;overflow:auto;margin:14px 0}.page details{margin-top:24px;border-top:1px solid #d7d8ce;padding-top:14px}.page button{margin-bottom:4px}#syncInfo{position:fixed;bottom:6px;right:12px;z-index:8;background:#f6f5ed;color:#285947;font-size:13px;box-shadow:0 2px 9px #28332822}main{padding-bottom:60px}
+@media(max-width:650px){body{display:flex;flex-direction:column}#panel{order:2}main{order:1;width:100%;padding-bottom:18px}#panel{padding-bottom:58px}header{margin-bottom:10px}#catalog{height:200px}.page{padding:18px}#paper{min-height:545px}#tabs button{min-height:86px}input,textarea,select{font-size:16px!important}.mobile{display:block!important}header button{font-size:14px;padding:7px}}
+</style>
+<button id=syncInfo onclick="preferences()">Открываю дневник…</button><aside id=panel inert><button onclick="preferences()">Google Диск и копии</button><button class=logo onclick="go(0)">✳ На полях</button><h2>Каталог понятий</h2><input id=search type=search placeholder="Найти понятие…" oninput="catalogue()"><div id=catalog></div><button onclick="edit(4)">＋ Добавить понятие</button><h2>База знаний</h2><div id=base></div><details><summary>Резервная копия</summary><button onclick="backup()">Скачать копию</button><button onclick="file.click()">Загрузить копию</button><input id=file type=file accept=".json" hidden></details></aside>
+<main inert><header><button class=mobile style="display:none" onclick="panel.scrollIntoView()">Каталог ↓</button><button onclick="go(0)">⌂　Мой дневник</button><button class=solid id=create>＋ Запись</button></header><div id=book><div id=paper></div><div id=tabs></div></div></main>
+<dialog id=settings></dialog><dialog id=modal></dialog>
+<script>
+const $=s=>document.getElementById(s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),key='polyahDiary2',types=['Дневник','Материалы','Цитаты','Размышления','Понятия','Карта связей'],colors=['','#d2dfbf','#efd2a5','#e6bbae','#ddd','#c3d6df'],sections=[3,1,2,5]
+let data=[]
+function legacy(a){return a.map(n=>({...n,k:n.k||3,id:'old'+n.id,l:n.l.map(v=>'old'+v)}))}
+const by=id=>data.find(n=>n.id===id),links=n=>data.filter(a=>n.l.includes(a.id)||a.l.includes(n.id)),title=n=>esc(n.t||n.b.slice(0,65)),btn=(n,c='chip')=>'<button class="'+c+'" onclick="go(6,\''+n.id+'\')">'+(c==='item'?'<small>'+esc((n.k<=2?[medium(n)||types[n.k],author(n),n.work].filter(Boolean).join(' · '):types[n.k]))+(n.k===3&&n.revisit?' · Хочу вернуться':'')+(n.date?' · '+esc(n.date):'')+'</small>':'')+title(n)+'</button>',date=()=>new Date().toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})
+let page=0,current='',draft='',offset=0
+function catalogue(){
+const groups=new Map(),query=search.value.trim().toLocaleLowerCase('ru')
+for(const n of data){
+ if(n.k!==4||!n.t.toLocaleLowerCase('ru').includes(query))continue
+ const letter=Array.from(n.t.trim())[0]?.toLocaleUpperCase('ru')||'#'
+ if(!groups.has(letter))groups.set(letter,[])
+ groups.get(letter).push(n)
+}
+catalog.innerHTML=Array.from(groups.keys()).sort((a,b)=>a.localeCompare(b,'ru')).map(letter=>'<h3>'+esc(letter)+'</h3>'+groups.get(letter).sort((a,b)=>a.t.localeCompare(b.t,'ru')).map(n=>btn(n,n.id===current?'active':'')).join('')).join('')||'Ничего не найдено'
+}
+
+const media=['Книга','Фильм','Сериал','Лекция','Статья','Видео','Интервью','Подкаст','Песня','Разговор','Социальные сети','Другое']
+function medium(x){return x.medium??(x.k===1?'Лекция':x.id==='5'&&x.t==='О выборе у Стейнбека'?'Книга':'')}
+function author(x){return x.author??(x.id==='5'&&x.t==='О выборе у Стейнбека'?'Джон Стейнбек':'')}
+function options(values){return values.map(v=>'<option>'+esc(v)+'</option>').join('')}
+function collection(k){
+let authors=[...new Set(data.filter(x=>x.k===k).map(author).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'))
+paper.innerHTML='<h1>'+types[k]+'</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><select style="flex:1;min-width:145px" aria-label="Тип источника" id=filterMedia><option value="">Все источники</option>'+options(media)+'</select><select style="flex:1;min-width:145px" aria-label="Автор" id=filterAuthor><option value="">Все авторы</option>'+options(authors)+'</select></div><div id=entries></div>'
+function filter(){let m=$('filterMedia').value,u=$('filterAuthor').value
+$('entries').innerHTML=data.filter(x=>x.k===k&&(!m||medium(x)===m)&&(!u||author(x)===u)).map(x=>btn(x,'item')).join('')||'<p>Записей пока нет.</p>'}
+$('filterMedia').onchange=$('filterAuthor').onchange=filter;filter()
+}
+function detail(n){
+let k=n.k,r=links(n),thoughts=k===2?r.filter(x=>x.k===3):[],quotes=k===3?r.filter(x=>x.k===2):[]
+r=r.filter(x=>!thoughts.includes(x)&&!quotes.includes(x))
+if(k===3)r=r.filter(x=>x.k!==3||threadId(x)!==threadId(n))
+let info=[k<=2?medium(n):'',k<=2?author(n):'',n.work,n.position,n.date].filter(Boolean).map(esc).join(' · ')
+paper.innerHTML='<button onclick="go('+(k===4?0:k)+')">← '+(k===4?'Дневник':types[k])+'</button><button style="float:right" onclick="edit('+k+',by(current))">Изменить</button><h1 style="margin-top:24px">'+esc(n.t||['','Материал','Цитата','Размышление','Понятие'][k])+'</h1><small>'+info+'</small><p>'+esc(n.b)+'</p>'+(k===3?historyBlock(n):'')+(n.s?'<h3>Источники</h3>'+n.s.split('\n').map(source).join('<br>'):'')+(n.comment?'<h3>Мой комментарий</h3><p>'+esc(n.comment)+'</p>':'')+(k===2?'<h3>Мои размышления</h3>'+thoughts.map(x=>btn(x,'item')).join('')+'<button class=solid style="margin-top:12px" onclick="edit(3,null,false,by(current))">＋ Поразмышлять</button>':'')+(quotes.length?'<h3>К цитатам</h3>'+quotes.map(x=>btn(x)).join(''):'')+(r.length?'<h3>Связанные записи</h3>'+r.map(x=>btn(x)).join(''):'')+'<p><button class=chip onclick="go(5,current)">Карта связей ↗</button></p>'
+}
+
+const week=604800000
+let featured='',onlyMarked=false
+function eligible(x){return x.k===3&&x.revisit&&(!x.after||x.after<=Date.now())}
+function daily(){
+ const ideas=data.filter(eligible),terms=data.filter(x=>x.k===4)
+ let previous=''
+ try{previous=localStorage.getItem(key+'last')||''}catch{}
+ const pool=ideas.length&&(!terms.length||previous!=='thought')?ideas:terms
+ const latest='<details><summary>Последние записи</summary>'+data.filter(x=>x.k!==4).slice(0,4).map(x=>btn(x,'item')).join('')+'</details>'
+ if(!data.length)return '<h2>Первый запуск</h2><p>Подключи Google Диск, чтобы получить записи с другого устройства.</p><button class=solid onclick="preferences()">Подключить Диск</button><p style="font:16px Arial">Уже вела дневник? Скачай копию в прежней версии и выбери её здесь один раз.</p><button class=chip onclick="file.click()">Загрузить копию JSON</button>'
+ if(!pool.length)return '<h2>Последние записи</h2>'+data.filter(x=>x.k!==4).slice(0,4).map(x=>btn(x,'item')).join('')
+ const n=pool[Math.floor(Math.random()*pool.length)]
+ featured=n.id
+ try{localStorage.setItem(key+'last',n.k===3?'thought':'term')}catch{}
+ let html='<small>'+(n.k===3?esc(n.date||'Размышление'):'Из каталога понятий')+'</small><h2>'+(n.k===3?'Может, вернёмся?':'А помнишь?')+'</h2>'
+ if(n.t)html+='<h3>'+esc(n.t)+'</h3>'
+ html+='<p class=excerpt>'+esc(n.b)+'</p>'
+ if(n.k===3)html+='<button class=solid onclick="edit(3,null,false,by(featured))">Поразмышлять ещё</button><button onclick="postpone(true)">Напомнить позже · через неделю</button><button onclick="postpone(false)">Больше не напоминать</button>'
+ return html+'<button class=chip onclick="go(6,featured)">Открыть '+(n.k===3?'запись':'понятие')+' ↗</button>'+latest
+}
+async function postpone(later){
+ if(await await save(data.map(x=>x.id===featured?{...x,revisit:later,after:later?Date.now()+week:0}:x)))go(0)
+}
+function reflections(){
+ let list=data.filter(x=>x.k===3&&(!onlyMarked||x.revisit))
+ paper.innerHTML='<h1>Размышления</h1><button class="'+(!onlyMarked?'active':'')+'" onclick="onlyMarked=false;reflections()">Все</button><button class="'+(onlyMarked?'active':'')+'" onclick="onlyMarked=true;reflections()">Хочу вернуться</button>'+ (list.map(x=>btn(x,'item')).join('')||'<p>Здесь пока нет записей.</p>')
+}
+const threadId=x=>x.thread||x.id
+function historyBlock(n){
+ let others=data.filter(x=>x.k===3&&threadId(x)===threadId(n))
+ let html='<label><input type=checkbox '+(n.revisit?'checked':'')+' onchange="markThought(this.checked)"> Хочу вернуться к этой мысли</label>'
+ if(n.revisit&&n.after>Date.now())html+='<small>Отложено до '+new Date(n.after).toLocaleDateString('ru')+'</small><br>'
+ html+='<button class=solid onclick="edit(3,null,false,by(current))">Поразмышлять ещё</button>'
+ if(others.length>1)html+='<h3>История размышлений</h3>'+others.reverse().sort((a,b)=>(a.created||0)-(b.created||0)).map(x=>x===n?'<div class=item><small>'+esc(x.date||'')+' · Открыто сейчас</small>'+title(x)+'</div>':btn(x,'item')).join('')
+ return html
+}
+async function markThought(on){
+ await save(data.map(x=>x.id===current?{...x,revisit:on,after:0}:x));detail(by(current))
+}
+function go(p,id='',start=0){page=p;current=id;offset=start;catalogue()
+base.innerHTML=tabs.innerHTML=sections.map(i=>'<button class="'+(p===i?'active':'')+'" onclick="go('+i+')">'+types[i]+'</button>').join('')
+Array.from(tabs.children).forEach((b,i)=>b.style.background=colors[sections[i]])
+let n=by(id),k=p===6?n.k:p===0?3:p===5?4:p
+create.hidden=p===0;create.textContent='＋ '+({1:'Материал',2:'Цитата',3:'Размышление',4:'Понятие'})[k];create.onclick=()=>edit(k)
+paper.className=p?'':'diary'
+if(!p)paper.innerHTML='<div class=page><small>'+date()+'</small><h1 style="margin-top:20px">Мой дневник</h1><textarea class=lines id=thought placeholder="О чём я сегодня думаю?" oninput="draft=this.value">'+esc(draft)+'</textarea><button class=solid onclick="writeNote()">Сохранить мысль</button></div><div class=page>'+daily()+'</div>'
+else if(p===3)reflections()
+else if(p===6)detail(n)
+else if(p===1||p===2)collection(p)
+else if(p===5)graph(n||by('0')||data[0])
+else paper.innerHTML='<h1>'+types[p]+'</h1>'+(data.filter(x=>x.k===p).map(x=>btn(x,'item')).join('')||'Здесь пока нет записей.')
+if(innerWidth<=650&&p)document.querySelector('main').scrollIntoView()
+}
+function source(s){let m=s.match(/https?:\/\/\S+/i);return m?'<a target=_blank rel=noreferrer href="'+esc(m[0])+'">'+esc(s.slice(0,m.index).replace(/\|\s*$/,'').trim()||m[0])+' ↗</a>':esc(s)}
+function graph(n){paper.innerHTML='<h1>Карта связей</h1>';if(!n)return
+let r=links(n),a=r.slice(offset,offset+6),lines='',nodes=''
+a.forEach((x,i)=>{let angle=i*2*Math.PI/a.length-(a.length===2?0:Math.PI/2),xx=50+34*Math.cos(angle),yy=50+39*Math.sin(angle);lines+='<line x1="50%" y1="50%" x2="'+xx+'%" y2="'+yy+'%" stroke="#789888" stroke-width="2"/>';nodes+='<button style="left:'+xx+'%;top:'+yy+'%" onclick="go(5,\''+x.id+'\')">'+title(x)+'</button>'})
+paper.innerHTML+='<select onchange="go(5,this.value)">'+data.map(x=>'<option value="'+x.id+'" '+(x===n?'selected':'')+'>'+title(x)+'</option>').join('')+'</select><p style="font:15px Arial">'+(r.length?'Нажми на соседнюю запись, чтобы увидеть её связи. В центре открывается карточка.':'Связей пока нет. Открой карточку в центре и нажми «Изменить».')+'</p><div class=graph><svg>'+lines+'</svg>'+nodes+'<button class=solid style="left:50%;top:50%" onclick="go(6,\''+n.id+'\')">'+title(n)+'</button></div>'+(r.length>6?'<button onclick="go(5,\''+n.id+'\','+(offset+6>=r.length?0:offset+6)+')">Другие связи →</button>':'')+a.map(x=>btn(x)).join('')}
+function writeNote(){if(!draft.trim())return $('thought').focus();edit(3,undefined,true)}
+function edit(k,n,fromDiary=false,origin=null){let a=n||{id:crypto.randomUUID(),t:'',b:'',s:'',k,date:date()},r=n?links(n):origin?[origin]:[]
+modal.innerHTML='<button style="float:right" onclick="modal.close()">Закрыть ×</button><h2>'+['','Материал','Цитата','Размышление','Понятие'][k]+'</h2><label>Название<input id=ttl></label><label>'+(k===4?'Объяснение':'Текст')+'<textarea id=bodyText></textarea></label><label>Источники, каждый с новой строки<textarea style="height:66px" id=srcText placeholder="Название | https://…"></textarea></label><b>Связать с записями</b><input placeholder="Найти запись" oninput="for(let el of choices.children)el.hidden=!el.textContent.toLowerCase().includes(this.value.toLowerCase())"><div id=choices>'+data.filter(x=>x!==n).map(x=>'<label><input type=checkbox value="'+x.id+'" '+(x===origin||(n&&k===3&&x.k===3&&threadId(x)===threadId(n)&&r.includes(x))?'checked disabled':r.includes(x)?'checked':'')+'> '+title(x)+'</label>').join('')+'</div><button class=solid id=ok>Сохранить</button><button id=del>Удалить</button>'
+ttl.value=a.t;bodyText.value=fromDiary?draft:a.b;srcText.value=a.s;del.hidden=!n
+if(k===3){
+ const flag=document.createElement('label')
+ flag.innerHTML='<input id=revisitBox type=checkbox '+(a.revisit?'checked':'')+'> Хочу вернуться к этой мысли'
+ bodyText.parentElement.after(flag)
+}
+if(origin){
+ ttl.parentElement.insertAdjacentHTML('beforebegin','<p style="max-height:120px;overflow:auto;border-left:3px solid #c09952;padding-left:12px">'+esc(origin.b||origin.t)+'</p>')
+ ttl.placeholder='Необязательно'
+}
+if(k<=2){
+ const quote=k===2
+ ttl.parentElement.hidden=quote&&!a.t
+ if(quote)bodyText.parentElement.firstChild.nodeValue='Текст цитаты'
+ srcText.parentElement.firstChild.nodeValue='Ссылка или источник'
+ srcText.placeholder='https://…'
+ srcText.parentElement.insertAdjacentHTML('beforebegin','<label>Тип источника<select id=mediumChoice><option value="">Не указан</option>'+options(media)+'</select></label><label>'+(quote?'Автор или персонаж':'Автор')+'<input id=authorName></label>'+(quote?'<label>Название произведения<input id=workName></label><label>Страница или таймкод<input id=positionText></label><label>Мой комментарий<textarea id=commentText style="height:65px"></textarea></label>':''))
+ $('mediumChoice').value=n?medium(n):''
+ $('authorName').value=author(a)
+ if(quote){$('workName').value=a.work||'';$('positionText').value=a.position||'';$('commentText').value=a.comment||''}
+ const group=document.createElement('details')
+ group.innerHTML='<summary>Связанные понятия и записи</summary>'
+ const start=srcText.parentElement.nextElementSibling
+ modal.insertBefore(group,start)
+ while(group.nextElementSibling!==ok)group.append(group.nextElementSibling)
+}
+if(fromDiary){
+ ttl.placeholder='Необязательно'
+ bodyText.oninput=()=>{draft=bodyText.value;$('thought').value=draft}
+ const extras=document.createElement('details')
+ extras.innerHTML='<summary>Добавить источники и связи</summary>'
+ const start=srcText.parentElement
+ modal.insertBefore(extras,start)
+ while(extras.nextElementSibling!==ok)extras.append(extras.nextElementSibling)
+}
+let rest=()=>data.filter(x=>x!==n).map(x=>({...x,l:x.l.filter(v=>v!==a.id)}))
+del.onclick=async()=>{if(confirm('Удалить эту запись и её связи?')&&await save(rest()))go(0)}
+ok.onclick=async()=>{let t=ttl.value.trim(),b=bodyText.value.trim();if(k===2&&!b){bodyText.focus();return}
+let extra={}
+if(k===3){
+ const on=$('revisitBox').checked
+ extra={revisit:on,after:on&&a.revisit?a.after||0:0,created:n?a.created||0:Date.now()}
+ if(origin?.k===3)extra.thread=threadId(origin)
+}
+if(k<=2)extra={medium:$('mediumChoice').value,author:$('authorName').value.trim()}
+if(k===2)Object.assign(extra,{work:$('workName').value.trim(),position:$('positionText').value.trim(),comment:$('commentText').value.trim()})
+if(!t&&(k===4||!b))return ttl.focus();if(k===4&&data.some(x=>x!==n&&x.k===4&&x.t.toLowerCase()===t.toLowerCase()))return alert('Такое понятие уже есть');if(await save([{...a,...extra,t,b,s:srcText.value.trim(),l:Array.from(choices.querySelectorAll(':checked')).map(x=>x.value)},...rest().map(x=>origin?.k===3&&x.id===origin.id&&x.revisit?{...x,after:Date.now()+week}:x)])){if(fromDiary){draft='';go(0)}else{search.value='';go(6,origin?.k===2?origin.id:a.id)}}};modal.showModal();modal.scrollTop=0}
+function backup(items=data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='На-полях.json';a.click()}
+file.onchange=async()=>{try{let a=JSON.parse(await file.files[0].text());if(!Array.isArray(a)||new Set(a.map(x=>x.id)).size!==a.length||!a.every(x=>typeof x.id==='string'&&/^[\w-]+$/.test(x.id)&&[0,1,2,3,4].includes(x.k)&&[x.t,x.b,x.s].every(y=>typeof y==='string')&&Array.isArray(x.l)&&x.l.every(v=>typeof v==='string')))throw Error();if(a.some(x=>x.k===0))a=legacy(a);if(confirm('Заменить записи в этом дневнике содержимым копии и передать изменения при синхронизации ('+a.length+')?')&&await save(a,true))go(0)}catch{alert('Не удалось прочитать копию')}file.value=''}
+</script><script src="./core.js"></script><script src="./sync.js"></script></html>
